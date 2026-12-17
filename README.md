@@ -82,8 +82,8 @@ LawBotics v2 is an advanced legal technology platform that combines artificial i
 2. **Install dependencies**
 
    ```bash
-   # Install web UI dependencies
-   cd apps/web-ui
+   # Install web app dependencies
+   cd apps/web
    npm install
 
    # Return to root
@@ -94,31 +94,44 @@ LawBotics v2 is an advanced legal technology platform that combines artificial i
 
    ```bash
    # Copy environment template
-   cp apps/web-ui/.env.example apps/web-ui/.env.local
+   cp apps/web/.env.example apps/web/.env.local
    ```
 
 4. **Configure environment variables**
-   Edit `apps/web-ui/.env.local` with your keys:
+   Edit `apps/web/.env.local` with your keys:
 
    ```env
    # Clerk Authentication
    NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
    CLERK_SECRET_KEY=your_clerk_secret_key
 
-   # Convex Database
+   # Convex Database (written for you by `npx convex dev`)
+   CONVEX_DEPLOYMENT=your_convex_deployment
    NEXT_PUBLIC_CONVEX_URL=your_convex_url
 
-   # Google AI
-   GOOGLE_GENERATIVE_AI_API_KEY=your_google_ai_key
+   # Google AI (Gemini), read by Convex functions
+   GOOGLE_API_KEY=your_google_ai_key
+   GOOGLE_API_KEY_1=your_second_google_ai_key
 
-   # Other services
-   SVIX_SECRET=your_svix_secret
+   # Clerk webhook signing secret (verified with Svix), read by Convex functions
+   CLERK_WEBHOOK_SECRET=your_clerk_webhook_secret
    ```
+
+   `GOOGLE_API_KEY`, `GOOGLE_API_KEY_1` and `CLERK_WEBHOOK_SECRET` are read inside
+   Convex functions, which run on Convex and do not see `.env.local`. Set them on
+   your Convex deployment as well, in the Convex dashboard or with:
+
+   ```bash
+   npx convex env set GOOGLE_API_KEY your_google_ai_key
+   ```
+
+   The Clerk issuer domain is set in `apps/web/convex/auth.config.ts`; change it
+   if you use your own Clerk instance.
 
 5. **Start the development server**
 
    ```bash
-   cd apps/web-ui
+   cd apps/web
    npm run dev
    ```
 
@@ -191,8 +204,8 @@ lawbotics-v2/
 │       ├── 📁 full_contract_txt/   # Text versions of contracts
 │       └── 📁 label_group_xlsx/    # Excel files with labeled data
 ├── 📁 apps/                        # Application modules
-│   ├── 📁 dashboard/               # Admin dashboard (planned)
-│   └── 📁 web-ui/                  # Main web application
+│   ├── 📁 admin/                   # Admin dashboard
+│   └── 📁 web/                     # Main web application
 │       ├── 📄 package.json         # Dependencies and scripts
 │       ├── 📄 next.config.ts       # Next.js configuration
 │       ├── 📄 tailwind.config.js   # Tailwind CSS configuration
