@@ -75,15 +75,15 @@ LawBotics v2 is an advanced legal technology platform that combines artificial i
 1. **Clone the repository**
 
    ```bash
-   git clone https://github.com/hasnaintypes/lawbotics-v2.git
-   cd lawbotics-v2
+   git clone https://github.com/kbarglind/lawbotics.git
+   cd lawbotics
    ```
 
 2. **Install dependencies**
 
    ```bash
    # Install web UI dependencies
-   cd apps/web-ui
+   cd apps/web
    npm install
 
    # Return to root
@@ -94,11 +94,11 @@ LawBotics v2 is an advanced legal technology platform that combines artificial i
 
    ```bash
    # Copy environment template
-   cp apps/web-ui/.env.example apps/web-ui/.env.local
+   cp apps/web/.env.example apps/web/.env.local
    ```
 
 4. **Configure environment variables**
-   Edit `apps/web-ui/.env.local` with your keys:
+   Edit `apps/web/.env.local` with your keys:
 
    ```env
    # Clerk Authentication
@@ -118,7 +118,7 @@ LawBotics v2 is an advanced legal technology platform that combines artificial i
 5. **Start the development server**
 
    ```bash
-   cd apps/web-ui
+   cd apps/web
    npm run dev
    ```
 
@@ -181,7 +181,7 @@ The project includes comprehensive AI model training capabilities using the CUAD
 ## 📁 Project Structure
 
 ```
-lawbotics-v2/
+lawbotics/
 ├── 📁 ai-model/                    # AI/ML model training and data
 │   ├── 📄 Fine_tuning_code.ipynb   # Jupyter notebook for model training
 │   └── 📁 data-set/                # CUAD dataset and training data
@@ -191,22 +191,22 @@ lawbotics-v2/
 │       ├── 📁 full_contract_txt/   # Text versions of contracts
 │       └── 📁 label_group_xlsx/    # Excel files with labeled data
 ├── 📁 apps/                        # Application modules
-│   ├── 📁 dashboard/               # Admin dashboard (planned)
-│   └── 📁 web-ui/                  # Main web application
+│   ├── 📁 admin/                   # Admin dashboard (in progress)
+│   └── 📁 web/                     # Main web application
 │       ├── 📄 package.json         # Dependencies and scripts
 │       ├── 📄 next.config.ts       # Next.js configuration
-│       ├── 📄 tailwind.config.js   # Tailwind CSS configuration
+│       ├── 📄 postcss.config.mjs   # Tailwind CSS (PostCSS) configuration
 │       ├── 📄 middleware.ts        # Authentication middleware
+│       ├── 📁 convex/              # Convex database functions and actions
 │       ├── 📁 src/                 # Source code
 │       │   ├── 📁 app/             # Next.js app router pages
 │       │   ├── 📁 components/      # Reusable UI components
 │       │   ├── 📁 lib/             # Utility functions and configs
 │       │   ├── 📁 hooks/           # Custom React hooks
-│       │   ├── 📁 services/        # API and external service integrations
 │       │   ├── 📁 store/           # State management (Zustand)
-│       │   └── 📁 convex/          # Convex database functions
-│       └── 📁 public/              # Static assets
-└── 📁 docs/                        # Documentation (planned)
+│       │   ├── 📁 constants/       # Shared constants
+│       │   └── 📁 types/           # TypeScript types
+└── 📁 docs/                        # Project documentation (PDF)
 ```
 
 ## 🛠️ Technology Stack
@@ -341,10 +341,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 For support and questions:
 
-- 📧 Email: support@lawbotics.com
-- 💬 Discord: [LawBotics Community](https://discord.gg/lawbotics)
-- 📖 Documentation: [docs.lawbotics.com](https://docs.lawbotics.com)
-- 🐛 Issues: [GitHub Issues](https://github.com/hasnaintypes/lawbotics-v2/issues)
+- 📖 Documentation: see the `docs/` folder
+- 🐛 Issues: [GitHub Issues](https://github.com/kbarglind/lawbotics/issues)
 
 ---
 
