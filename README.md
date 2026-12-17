@@ -1,6 +1,6 @@
 # LawBotics v2
 
-A sophisticated AI-powered legal contract analysis platform built with Next.js and advanced machine learning models. This platform leverages the Contract Understanding Atticus Dataset (CUAD) to provide intelligent contract review and clause extraction capabilities.
+An AI-assisted contract analysis and management app built with Next.js, Convex and Google Gemini. The repository also includes a separate notebook for fine-tuning a LLaMA model on the Contract Understanding Atticus Dataset (CUAD).
 
 ## 📋 Table of Contents
 
@@ -13,51 +13,55 @@ A sophisticated AI-powered legal contract analysis platform built with Next.js a
 - [Project Structure](#project-structure)
 - [Technology Stack](#technology-stack)
 - [Development](#development)
-- [Backend Functions](#-backend-functions)
+- [Backend Functions](#backend-functions)
 - [Contributing](#contributing)
 
 ## 🎯 Overview
 
-LawBotics v2 is an advanced legal technology platform that combines artificial intelligence with legal expertise to streamline contract review processes. The platform utilizes fine-tuned language models trained on the CUAD dataset to identify and extract key contract clauses, helping legal professionals save time and reduce errors in contract analysis.
+LawBotics helps with contract review and contract management. You upload a PDF contract, and Google Gemini (called from Convex backend functions) returns a summary, key clauses with recommendations, and a risk score. You can also ask questions about a document in chat, and draft, revise, approve and export contracts.
+
+The CUAD fine-tuning notebook in `ai-model/` is separate from the web app: the app does not use the fine-tuned model.
 
 ## ✨ Features
 
-### Core Functionality
+### Document Analysis
 
-- **AI-Powered Contract Analysis**: Automated clause identification and extraction from legal contracts
-- **Multi-Format Support**: Process contracts in PDF and text formats
-- **Real-time Analysis**: Instant contract review with immediate results
-- **Clause Categorization**: Identify 41+ different types of legal clauses
-- **Interactive UI**: Modern, responsive web interface built with Next.js 15
+- **PDF Upload**: Upload contracts as PDF files
+- **AI Analysis**: Gemini produces a summary, key clauses with recommendations, and a risk score
+- **Party Extraction**: Identifies the parties named in a document
+- **Legal Document Check**: Gemini screens each upload and deletes it if it does not look like a legal document
+- **Document Chat**: Ask questions about an uploaded document (LangChain PDF loading, chunking and Gemini embeddings)
 
-### AI & Machine Learning
+### Contract Management
 
-- **Fine-tuned LLaMA Models**: Custom-trained models on legal contract data
-- **CUAD Dataset Integration**: Leverages 13,000+ labeled contract examples
-- **LangChain Integration**: Advanced AI orchestration and processing
-- **Google GenAI Support**: Integration with Google's generative AI models
+- **Contract Drafting**: Create and edit contracts; each edit saves a new version
+- **PDF Export**: Download contracts as PDF
+- **Dashboard**: Charts and analytics, plus search of documents by title and type
+- **Backend only (no screens yet)**: templates, clause library, approvals and notifications
 
 ### User Experience
 
-- **Authentication**: Secure user management with Clerk
-- **Dark/Light Mode**: Customizable theme support
-- **Responsive Design**: Optimized for desktop and mobile devices
-- **Real-time Notifications**: Toast notifications and progress tracking
-- **PDF Viewer**: Built-in PDF document viewer and processor
+- **Authentication**: User management with Clerk
+- **Dark/Light Mode**: Theme switching
+- **Responsive Design**: Works on desktop and mobile
+- **Toast Notifications**: Status messages with Sonner
 
 ## 🏗️ Architecture
 
 ```
-┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│   Web Frontend  │    │   AI Processing │    │   Data Storage  │
-│   (Next.js 15)  │◄──►│   (Python/ML)   │◄──►│   (Convex DB)   │
-└─────────────────┘    └─────────────────┘    └─────────────────┘
-         │                       │                       │
-         ▼                       ▼                       ▼
-┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│  Authentication │    │  Model Training │    │ Contract Storage│
-│     (Clerk)     │    │   (Jupyter)     │    │    (Files)      │
-└─────────────────┘    └─────────────────┘    └─────────────────┘
+┌─────────────────┐    ┌──────────────────────┐    ┌─────────────────┐
+│   Web Frontend  │    │   Convex Backend     │    │   Google Gemini │
+│   (Next.js 15)  │◄──►│ (database, files,    │◄──►│   (AI analysis, │
+│                 │    │  AI actions)         │    │    chat)        │
+└─────────────────┘    └──────────────────────┘    └─────────────────┘
+         │                       ▲
+         ▼                       │ user sync webhook
+┌─────────────────┐              │
+│  Authentication │──────────────┘
+│     (Clerk)     │
+└─────────────────┘
+
+Separate: ai-model/ notebook (LLaMA 3.2 fine-tuning on CUAD, run in Jupyter/Colab)
 ```
 
 ## 🚀 Installation
@@ -65,7 +69,7 @@ LawBotics v2 is an advanced legal technology platform that combines artificial i
 ### Prerequisites
 
 - **Node.js** (v18 or higher)
-- **Python** (v3.8 or higher)
+- **Python** (v3.8 or higher, only for the `ai-model/` notebook)
 - **Git**
 - **npm** or **yarn**
 
@@ -89,39 +93,51 @@ LawBotics v2 is an advanced legal technology platform that combines artificial i
    cd ../..
    ```
 
-3. **Set up environment variables**
+3. **Set up the Next.js environment variables**
 
    ```bash
-   # Copy environment template
    cp apps/web/.env.example apps/web/.env.local
    ```
 
-4. **Configure environment variables**
-   Edit `apps/web/.env.local` with your keys:
+   Then fill in `apps/web/.env.local`:
 
    ```env
    # Clerk Authentication
-   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
-   CLERK_SECRET_KEY=your_clerk_secret_key
+   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
+   CLERK_SECRET_KEY=
 
-   # Convex Database
-   NEXT_PUBLIC_CONVEX_URL=your_convex_url
-
-   # Google AI
-   GOOGLE_GENERATIVE_AI_API_KEY=your_google_ai_key
-
-   # Other services
-   SVIX_SECRET=your_svix_secret
+   # Convex (printed by `npx convex dev`)
+   NEXT_PUBLIC_CONVEX_URL=
    ```
 
-5. **Start the development server**
+4. **Point Convex at your Clerk instance**
+
+   Edit `apps/web/convex/auth.config.ts` and replace the `domain` with your own Clerk issuer URL (Clerk dashboard → JWT Templates → Convex). It currently points at the original developer's Clerk instance.
+
+5. **Set the Convex backend environment variables**
+
+   These are read by the Convex functions, so they go in Convex, not `.env.local`:
 
    ```bash
    cd apps/web
+   npx convex env set GOOGLE_API_KEY <your Google AI key>
+   npx convex env set GOOGLE_API_KEY_1 <your Google AI key>
+   npx convex env set CLERK_WEBHOOK_SECRET <your Clerk webhook signing secret>
+   ```
+
+   `GOOGLE_API_KEY_1` is used only by party extraction; it can be the same key.
+
+6. **Start the development servers** (two terminals, both in `apps/web`)
+
+   ```bash
+   npx convex dev
+   ```
+
+   ```bash
    npm run dev
    ```
 
-6. **Access the application**
+7. **Access the application**
    Open [http://localhost:3000](http://localhost:3000) in your browser
 
 ## 🎮 Usage
@@ -129,26 +145,20 @@ LawBotics v2 is an advanced legal technology platform that combines artificial i
 ### Web Interface
 
 1. **Sign Up/Login**: Create an account or log in using the Clerk authentication system
-2. **Upload Contract**: Upload a PDF or text file containing the legal contract
-3. **AI Analysis**: The system will automatically process the contract and identify key clauses
-4. **Review Results**: Examine the extracted clauses and their categorizations
-5. **Export/Save**: Save results or export analysis reports
-
-### Contract Analysis Features
-
-- **Clause Detection**: Automatically identifies 41+ types of legal clauses
-- **Risk Assessment**: Highlights potentially problematic clauses
-- **Comparison**: Compare multiple contracts side by side
-- **Search**: Full-text search within contracts and extracted clauses
+2. **Upload Contract**: Upload a PDF of the contract from the dashboard
+3. **AI Analysis**: The app processes the PDF and runs the Gemini analysis
+4. **Review Results**: Read the summary, key clauses, recommendations and risk score
+5. **Ask Questions**: Open a chat on the document to ask about specific terms
+6. **Manage Contracts**: Create and edit contracts, and export them as PDF
 
 ## 🧠 AI Model Training
 
-The project includes comprehensive AI model training capabilities using the CUAD dataset.
+The `ai-model/` folder holds a notebook for fine-tuning LLaMA 3.2 (3B) on CUAD with Unsloth. It is separate from the web app, which does not use the resulting model.
 
 ### Dataset Information
 
 - **CUAD v1**: 13,000+ labeled examples across 510 commercial contracts
-- **41 Clause Categories**: Comprehensive coverage of legal contract elements
+- **41 Clause Categories**: As defined by CUAD (see `master_clauses.csv`)
 - **Included here**: the dataset README, `master_clauses.csv`, and the contract PDFs
 
 ### Training Process
@@ -171,11 +181,10 @@ The project includes comprehensive AI model training capabilities using the CUAD
    - Evaluation and validation
    - Model export and deployment
 
-### Supported Models
+### Models
 
-- **LLaMA 3.2**: Primary model for instruction tuning
-- **Google GenAI**: Integration for additional AI capabilities
-- **Custom Fine-tuned Models**: Specialized legal contract models
+- **Notebook**: LLaMA 3.2 3B, instruction-tuned with Unsloth
+- **Web app**: Google Gemini 1.5 Flash and 1.5 Pro through the Google Generative AI API
 
 ## 📁 Project Structure
 
@@ -276,7 +285,7 @@ The app has no REST API routes. Sign-in is handled by Clerk, and all data and AI
 
 - **Data** – `contracts.ts`, `documents.ts`, `analyses.ts`, `contract_revisions.ts`, `contract_approvals.ts`, `contract_parties.ts`, `contract_attachments.ts`, `contract_templates.ts`, `contract_notifications.ts`, `clause_library.ts`, `extractedParties.ts`, `users.ts`, `analytics.ts`
 - **AI actions** (`actions/`) – `processDocument`, `analyzeDocument`, `checkLegalDocument`, `extractParties`, `chat`, `pdfGeneration`
-- **HTTP** – `POST /clerk-webhook` (in `http.ts`) syncs Clerk users, verified with `SVIX_SECRET`
+- **HTTP** – `POST /clerk-webhook` (in `http.ts`) syncs Clerk users, verified with `CLERK_WEBHOOK_SECRET`
 - **Schema** – `schema.ts`
 
 ## 🤝 Contributing
