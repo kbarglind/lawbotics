@@ -13,9 +13,8 @@ A sophisticated AI-powered legal contract analysis platform built with Next.js a
 - [Project Structure](#project-structure)
 - [Technology Stack](#technology-stack)
 - [Development](#development)
-- [API Documentation](#api-documentation)
+- [Backend Functions](#-backend-functions)
 - [Contributing](#contributing)
-- [License](#license)
 
 ## 🎯 Overview
 
@@ -150,7 +149,7 @@ The project includes comprehensive AI model training capabilities using the CUAD
 
 - **CUAD v1**: 13,000+ labeled examples across 510 commercial contracts
 - **41 Clause Categories**: Comprehensive coverage of legal contract elements
-- **Multiple Formats**: CSV, JSON, Excel, PDF, and TXT formats available
+- **Included here**: the dataset README, `master_clauses.csv`, and the contract PDFs
 
 ### Training Process
 
@@ -185,11 +184,9 @@ lawbotics/
 ├── 📁 ai-model/                    # AI/ML model training and data
 │   ├── 📄 Fine_tuning_code.ipynb   # Jupyter notebook for model training
 │   └── 📁 data-set/                # CUAD dataset and training data
-│       ├── 📄 CUAD_v1.json         # Main dataset file
+│       ├── 📄 CUAD_v1_README.txt   # Dataset documentation
 │       ├── 📄 master_clauses.csv   # Clause categorization data
-│       ├── 📁 full_contract_pdf/   # Original contract PDFs
-│       ├── 📁 full_contract_txt/   # Text versions of contracts
-│       └── 📁 label_group_xlsx/    # Excel files with labeled data
+│       └── 📁 full_contract_pdf/   # Original contract PDFs
 ├── 📁 apps/                        # Application modules
 │   ├── 📁 admin/                   # Admin dashboard (in progress)
 │   └── 📁 web/                     # Main web application
@@ -270,29 +267,17 @@ npm run lint
 1. **Component Structure**: Use functional components with TypeScript
 2. **State Management**: Utilize Zustand for global state
 3. **Styling**: Implement Tailwind CSS classes with component variants
-4. **API Integration**: Use services directory for external API calls
+4. **Backend Logic**: Put data access and AI calls in Convex functions under `apps/web/convex/`
 5. **Error Handling**: Implement comprehensive error boundaries
 
-## 📚 API Documentation
+## 📚 Backend Functions
 
-### Authentication Endpoints
+The app has no REST API routes. Sign-in is handled by Clerk, and all data and AI work runs as [Convex](https://www.convex.dev) functions in `apps/web/convex/`:
 
-- `POST /api/auth/signin` - User sign in
-- `POST /api/auth/signup` - User registration
-- `POST /api/auth/signout` - User sign out
-
-### Contract Analysis Endpoints
-
-- `POST /api/contracts/upload` - Upload contract for analysis
-- `GET /api/contracts/:id` - Retrieve contract analysis
-- `POST /api/contracts/analyze` - Perform AI analysis
-- `GET /api/contracts/history` - User's contract history
-
-### AI Model Endpoints
-
-- `POST /api/ai/extract-clauses` - Extract clauses from contract
-- `POST /api/ai/classify` - Classify contract clauses
-- `GET /api/ai/models` - Available AI models
+- **Data** – `contracts.ts`, `documents.ts`, `analyses.ts`, `contract_revisions.ts`, `contract_approvals.ts`, `contract_parties.ts`, `contract_attachments.ts`, `contract_templates.ts`, `contract_notifications.ts`, `clause_library.ts`, `extractedParties.ts`, `users.ts`, `analytics.ts`
+- **AI actions** (`actions/`) – `processDocument`, `analyzeDocument`, `checkLegalDocument`, `extractParties`, `chat`, `pdfGeneration`
+- **HTTP** – `POST /clerk-webhook` (in `http.ts`) syncs Clerk users, verified with `SVIX_SECRET`
+- **Schema** – `schema.ts`
 
 ## 🤝 Contributing
 
@@ -324,10 +309,6 @@ Please use the GitHub issue tracker to report bugs or request features. Include:
 - Expected vs actual behavior
 - Screenshots (if applicable)
 - Environment details
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ## 🙏 Acknowledgments
 
