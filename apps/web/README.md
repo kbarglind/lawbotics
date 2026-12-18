@@ -92,15 +92,13 @@ apps/web/
 
 3. **Configure environment variables:**
 
-   - Copy `.env.local` and set your keys:
+   - Copy the template and set your keys:
+     ```sh
+     cp .env.example .env.local
      ```
-     NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=...
-     CLERK_SECRET_KEY=...
-     CONVEX_DEPLOYMENT=...
-     NEXT_PUBLIC_CONVEX_URL=...
-     CLERK_WEBHOOK_SECRET=...
-     NEXT_PUBLIC_GOOGLE_API_KEY=...
-     ```
+   - Set `GOOGLE_API_KEY`, `GOOGLE_API_KEY_1` and `CLERK_WEBHOOK_SECRET` on your
+     Convex deployment too (`npx convex env set NAME value`): Convex functions
+     do not read `.env.local`.
 
 4. **Run the development server:**
 
@@ -118,15 +116,16 @@ apps/web/
 
 ## Environment Variables
 
-See `.env.local` for required variables:
+See `.env.example` for the full template:
 
-- `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`
-- `CLERK_SECRET_KEY`
-- `CONVEX_DEPLOYMENT`
-- `NEXT_PUBLIC_CONVEX_URL`
-- `CLERK_WEBHOOK_SECRET`
-- `NEXT_PUBLIC_GOOGLE_API_KEY`
-- ...and Clerk sign-in/up URLs
+- `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` (Next.js)
+- `CLERK_SECRET_KEY` (Next.js)
+- `CONVEX_DEPLOYMENT` (written by `npx convex dev`)
+- `NEXT_PUBLIC_CONVEX_URL` (Next.js)
+- `GOOGLE_API_KEY` (Convex)
+- `GOOGLE_API_KEY_1` (Convex, used by party extraction)
+- `CLERK_WEBHOOK_SECRET` (Convex)
+- Optional Clerk sign-in/up URLs
 
 ---
 
