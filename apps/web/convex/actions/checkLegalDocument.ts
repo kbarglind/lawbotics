@@ -4,6 +4,7 @@ import { v } from "convex/values";
 import { api } from "../_generated/api";
 import { ConvexError } from "convex/values";
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { parseLegalCheckAnswer } from "../lib/parseLegalCheckAnswer";
 
 /**
  * Checks if a document is a legal document using Gemini and updates the document record.
@@ -21,16 +22,20 @@ export const checkLegalDocument = action({
       if (!apiKey) throw new Error("GOOGLE_API_KEY not set");
       const genAI = new GoogleGenerativeAI(apiKey);
       const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-      const prompt = `Is the following document a legal document? Answer 'yes' or 'no'.\n\n${doc.content.slice(0, 20000)}`;
+      const prompt = `Is the following document a legal document (such as a contract, agreement, policy, or court filing)? Reply with exactly one word: yes or no.\n\n${doc.content.slice(0, 20000)}`;
       const result = await model.generateContent(prompt);
       const response = await result.response;
       const geminiText = await response.text();
-      if (/no/i.test(geminiText)) {
-        // Delete the document if not legal
+      const answer = parseLegalCheckAnswer(geminiText);
+      if (answer === "no") {
+        // Delete the document only on a clear "no"
         await ctx.runMutation(api.documents.deleteDocument, { documentId });
         return { deleted: true };
       }
-      // Do nothing if legal or unknown
+      if (answer === "unclear") {
+        console.warn("Unclear Gemini legal check reply, keeping document:", geminiText);
+      }
+      // Keep the document if legal or unclear
       return { deleted: false };
     } catch (err) {
       // Do not delete on error, just log
